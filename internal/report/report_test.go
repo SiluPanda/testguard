@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 func sampleResult() *rules.CheckResult {

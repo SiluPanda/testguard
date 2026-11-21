@@ -1,7 +1,7 @@
 package rules
 
 import (
-	"github.com/testguard/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/config"
 )
 
 // Finding represents a single integrity violation detected by testguard.

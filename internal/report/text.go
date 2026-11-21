@@ -5,9 +5,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/mutate"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/mutate"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 // Options controls report formatting.

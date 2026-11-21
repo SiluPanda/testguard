@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/testguard/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/config"
 )
 
 func runInit(args []string, stdout, stderr io.Writer) int {

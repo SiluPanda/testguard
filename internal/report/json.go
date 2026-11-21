@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"io"
 
-	"github.com/testguard/testguard/internal/mutate"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/mutate"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 type jsonPayload struct {

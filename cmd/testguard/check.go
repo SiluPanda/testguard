@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/gitdiff"
-	"github.com/testguard/testguard/internal/mutate"
-	"github.com/testguard/testguard/internal/report"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/gitdiff"
+	"github.com/SiluPanda/testguard/internal/mutate"
+	"github.com/SiluPanda/testguard/internal/report"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 func runCheck(args []string, stdout, stderr io.Writer) int {

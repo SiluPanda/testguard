@@ -11,11 +11,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/testguard/testguard/internal/analyzer"
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/gitdiff"
-	"github.com/testguard/testguard/internal/report"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/analyzer"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/gitdiff"
+	"github.com/SiluPanda/testguard/internal/report"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 // hookPayload represents JSON passed on stdin by Claude Code or Codex CLI hooks.

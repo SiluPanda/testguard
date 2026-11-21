@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/testguard/testguard/internal/analyzer"
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/gitdiff"
+	"github.com/SiluPanda/testguard/internal/analyzer"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/gitdiff"
 )
 
 // EvaluateOptions configures rule evaluation.

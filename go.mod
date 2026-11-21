@@ -1,4 +1,4 @@
-module github.com/testguard/testguard
+module github.com/SiluPanda/testguard
 
 go 1.25.0
 

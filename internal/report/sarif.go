@@ -6,14 +6,14 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/rules"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/rules"
 )
 
 const (
 	sarifSchema  = "https://json.schemastore.org/sarif-2.1.0.json"
 	sarifVersion = "2.1.0"
-	infoURI      = "https://github.com/testguard/testguard"
+	infoURI      = "https://github.com/SiluPanda/testguard"
 )
 
 type sarifLog struct {

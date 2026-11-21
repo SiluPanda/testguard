@@ -3,8 +3,8 @@ package rules
 import (
 	"testing"
 
-	"github.com/testguard/testguard/internal/config"
-	"github.com/testguard/testguard/internal/gitdiff"
+	"github.com/SiluPanda/testguard/internal/config"
+	"github.com/SiluPanda/testguard/internal/gitdiff"
 )
 
 func hasRule(res *CheckResult, ruleID string) bool {

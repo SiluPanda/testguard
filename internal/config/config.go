@@ -203,7 +203,7 @@ func (c *Config) MatchesCustomTestPattern(relPath string) bool {
 
 // StarterYAML returns a clean starter `.testguard.yml` template.
 func StarterYAML() string {
-	return `# testguard configuration — https://github.com/testguard/testguard
+	return `# testguard configuration — https://github.com/SiluPanda/testguard
 version: 1
 
 # Optional default base ref (leave empty for auto-detection)

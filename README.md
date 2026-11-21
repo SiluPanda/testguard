@@ -1,5 +1,9 @@
 # testguard
 
+[![CI](https://github.com/SiluPanda/testguard/actions/workflows/ci.yml/badge.svg)](https://github.com/SiluPanda/testguard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/SiluPanda/testguard)](https://github.com/SiluPanda/testguard/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Zero-LLM, sub-200ms git-diff AST integrity gate and coding-agent hook that catches agents tampering with tests or reward-hacking builds.**
 
 Supports **TypeScript / TSX / JavaScript**, **Python**, **Go**, and **Rust** in a single pure-Go static binary (`CGO_ENABLED=0`) powered by [`gotreesitter`](https://github.com/odvcencio/gotreesitter).
@@ -45,15 +49,31 @@ FAIL  testguard: 4 errors, 1 warning across 4 files (14ms)
 
 ## Installation
 
-### From source (Go 1.26+, zero CGo)
+### Pre-built static binary (macOS & Linux, SHA-256 verified)
 
 ```bash
-CGO_ENABLED=0 go install github.com/testguard/testguard/cmd/testguard@latest
+curl -fsSL https://raw.githubusercontent.com/SiluPanda/testguard/main/install.sh | sh
 ```
 
-Or build locally:
+Or download tarballs + `checksums.txt` directly from [GitHub Releases](https://github.com/SiluPanda/testguard/releases).
+
+### Homebrew formula
 
 ```bash
+brew install --formula https://raw.githubusercontent.com/SiluPanda/testguard/main/packaging/homebrew/testguard.rb
+```
+
+### `go install` (Go 1.25+, zero CGo)
+
+```bash
+CGO_ENABLED=0 go install github.com/SiluPanda/testguard/cmd/testguard@latest
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/SiluPanda/testguard.git
+cd testguard
 make build
 ./bin/testguard version
 ```
