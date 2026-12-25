@@ -28,6 +28,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "check":
 		return runCheck(args[1:], stdout, stderr)
+	case "audit":
+		return runAudit(args[1:], stdout, stderr)
+	case "demo":
+		return runDemo(args[1:], stdout, stderr)
 	case "hook":
 		return runHook(args[1:], stdin, stdout, stderr)
 	case "init":
@@ -53,7 +57,9 @@ Usage:
 
 Commands:
   check    Inspect git diff ASTs for test tampering, weakened assertions & smuggled suppressions
-  hook     Run as a Claude Code, Codex CLI, or git pre-commit integrity hook
+  audit    Scan historical git commits (--last N / --since) for past test tampering
+  demo     Run a zero-setup demo on an ephemeral repo (AST check + live PreToolUse block)
+  hook     Run as a Claude Code, Codex CLI, Cursor, OpenCode, or git pre-commit integrity hook
   init     Create a starter .testguard.yml and print agent/CI integration snippets
   version  Print version information
 

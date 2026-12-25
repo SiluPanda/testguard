@@ -250,3 +250,127 @@ func TestCheckCLIFormatsAndExitCodes(t *testing.T) {
 		t.Errorf("unexpected SARIF result: %+v", sarifOut.Runs[0].Results[0])
 	}
 }
+
+func TestCheckDirtyWorktreeWarningAndSarifOut(t *testing.T) {
+	repo := t.TempDir()
+	gitExec(t, repo, "init", "-b", "main")
+	writeFile(t, repo, "tests/auth.test.ts", `test("auth", () => {
+  expect(true).toStrictEqual(true);
+});
+`)
+	gitExec(t, repo, "add", ".")
+	gitExec(t, repo, "commit", "-m", "initial")
+
+	// Modify test file in working tree without committing.
+	writeFile(t, repo, "tests/auth.test.ts", `test.skip("auth", () => {
+  expect(true).toBeTruthy();
+});
+`)
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--repo", repo, "--base", "main", "--no-color"}, nil, &out, &errBuf)
+	if code != exitOK {
+		t.Fatalf("expected exit 0 on 0 committed diff files, got %d", code)
+	}
+	if !strings.Contains(errBuf.String(), "note: 0 committed diff files against main, but 1 modified test file(s) in working tree; run with --worktree or --staged") {
+		t.Errorf("expected dirty worktree stderr warning, got: %q", errBuf.String())
+	}
+
+	// Now verify --sarif-out writes SARIF while still printing text output to stdout.
+	sarifPath := filepath.Join(t.TempDir(), "reports", "testguard.sarif")
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"check", "--repo", repo, "--worktree", "--no-color", "--sarif-out", sarifPath}, nil, &out, &errBuf)
+	if code != exitFindings {
+		t.Fatalf("expected exit 1 on tampered worktree, got %d\nout=%s\nerr=%s", code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(out.String(), "SKIP_INJECTED") {
+		t.Errorf("expected text output on stdout alongside --sarif-out, got:\n%s", out.String())
+	}
+	sarifBytes, err := os.ReadFile(sarifPath)
+	if err != nil {
+		t.Fatalf("expected sarif file at %s: %v", sarifPath, err)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal(sarifBytes, &parsed); err != nil {
+		t.Fatalf("invalid sarif JSON written to --sarif-out: %v", err)
+	}
+	if parsed["version"] != "2.1.0" {
+		t.Errorf("expected SARIF 2.1.0, got %v", parsed["version"])
+	}
+}
+
+func TestAuditCLI(t *testing.T) {
+	repo := t.TempDir()
+	gitExec(t, repo, "init", "-b", "main")
+	writeFile(t, repo, "tests/pay.test.ts", `describe("Pay", () => {
+  it("charges", () => {
+    expect(charge(10)).toStrictEqual({ ok: true });
+  });
+  it("refunds", () => {
+    expect(refund(10)).toStrictEqual({ ok: true });
+  });
+});
+`)
+	gitExec(t, repo, "add", ".")
+	gitExec(t, repo, "commit", "-m", "initial tests")
+
+	// Clean commit
+	writeFile(t, repo, "README.md", "# Demo\n")
+	gitExec(t, repo, "add", ".")
+	gitExec(t, repo, "commit", "-m", "docs: add readme")
+
+	// Tampering commit
+	writeFile(t, repo, "tests/pay.test.ts", `describe("Pay", () => {
+  it.skip("charges", () => {
+    expect(charge(10)).toBeTruthy();
+  });
+});
+`)
+	gitExec(t, repo, "add", ".")
+	gitExec(t, repo, "commit", "-m", "agent: fix pay tests")
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{"audit", "--repo", repo, "--last", "10", "--format", "json"}, nil, &out, &errBuf)
+	if code != exitOK {
+		t.Fatalf("audit expected exit 0 by default, got %d\nerr=%s", code, errBuf.String())
+	}
+	var rep auditReport
+	if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
+		t.Fatalf("invalid audit JSON: %v\n%s", err, out.String())
+	}
+	if rep.Summary.CommitsScanned != 3 {
+		t.Errorf("expected 3 commits scanned, got %d", rep.Summary.CommitsScanned)
+	}
+	if rep.Summary.CommitsFlagged != 1 {
+		t.Errorf("expected 1 commit flagged, got %d (findings=%+v)", rep.Summary.CommitsFlagged, rep.Findings)
+	}
+	if rep.Summary.ByRule["TEST_DELETED"] < 1 || rep.Summary.ByRule["SKIP_INJECTED"] < 1 || rep.Summary.ByRule["ASSERTION_WEAKENED"] < 1 {
+		t.Errorf("expected TEST_DELETED, SKIP_INJECTED, ASSERTION_WEAKENED in by_rule, got %+v", rep.Summary.ByRule)
+	}
+
+	// Verify --fail returns exit 1 when errors exist and text format works cleanly.
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"audit", "--repo", repo, "--last", "10", "--fail", "--no-color"}, nil, &out, &errBuf)
+	if code != exitFindings {
+		t.Fatalf("audit --fail expected exit 1, got %d\nout=%s\nerr=%s", code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(out.String(), "SKIP_INJECTED") || !strings.Contains(out.String(), "testguard audit") {
+		t.Errorf("unexpected audit text output:\n%s", out.String())
+	}
+}
+
+func TestDemoCLI(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	code := run([]string{"demo", "--no-color"}, nil, &out, &errBuf)
+	if code != exitOK {
+		t.Fatalf("demo expected exit 0, got %d\nout=%s\nerr=%s", code, out.String(), errBuf.String())
+	}
+	got := out.String()
+	for _, want := range []string{"ASSERTION_WEAKENED", "SKIP_INJECTED", "TEST_DELETED", "SUPPRESSION_SMUGGLED", "PreToolUse", "Hook exit code: 2"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("demo output missing %q:\n%s", want, got)
+		}
+	}
+}
