@@ -133,7 +133,7 @@ func WriteSARIF(w io.Writer, res *rules.CheckResult, opts Options) error {
 
 	ver := opts.Version
 	if ver == "" {
-		ver = "0.1.0"
+		ver = "0.2.0"
 	}
 
 	log := sarifLog{

@@ -1,9 +1,11 @@
 package gitdiff
 
 import (
+	"bufio"
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -80,7 +82,7 @@ type DiffResult struct {
 var (
 	reHunkHeader    = regexp.MustCompile(`^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@`)
 	reCommitTrailer = regexp.MustCompile(`(?im)^\s*(?:Testguard-Allow|ALLOW_TEST_CHANGE)\s*:\s*(.+)$`)
-	reRulePrefix    = regexp.MustCompile(`^([A-Z][A-Z_]+)\s*(?:-|—|:)\s*(.+)$`)
+	reRulePrefix    = regexp.MustCompile(`^([A-Z][A-Z_]+)\s*(?:-|\x{2014}|:)\s*(.+)$`)
 )
 
 // Collect queries git plumbing to build a complete DiffResult.
@@ -176,6 +178,17 @@ func collectRef(repoRoot, baseRef string) (*DiffResult, error) {
 	}
 	addedMap, deletedMap := parseUnifiedLineChanges(rawPatch)
 
+	var specs []string
+	for _, e := range entries {
+		if e.status != StatusAdded && e.oldPath != "" {
+			specs = append(specs, effectiveBase+":"+e.oldPath)
+		}
+		if e.status != StatusDeleted && e.newPath != "" {
+			specs = append(specs, "HEAD:"+e.newPath)
+		}
+	}
+	blobs, _ := gitBatchBlobs(repoRoot, specs)
+
 	files := make([]FileDiff, 0, len(entries))
 	for _, e := range entries {
 		fd := FileDiff{
@@ -186,14 +199,10 @@ func collectRef(repoRoot, baseRef string) (*DiffResult, error) {
 			DeletedLines: deletedMap[e.oldPath],
 		}
 		if e.status != StatusAdded && e.oldPath != "" {
-			if data, err := gitShowBlob(repoRoot, effectiveBase, e.oldPath); err == nil {
-				fd.BaseContent = data
-			}
+			fd.BaseContent = blobs[effectiveBase+":"+e.oldPath]
 		}
 		if e.status != StatusDeleted && e.newPath != "" {
-			if data, err := gitShowBlob(repoRoot, "HEAD", e.newPath); err == nil {
-				fd.HeadContent = data
-			}
+			fd.HeadContent = blobs["HEAD:"+e.newPath]
 		}
 		files = append(files, fd)
 	}
@@ -227,6 +236,17 @@ func collectStaged(repoRoot string, hasHead bool) (*DiffResult, error) {
 	}
 	addedMap, deletedMap := parseUnifiedLineChanges(rawPatch)
 
+	var specs []string
+	for _, e := range entries {
+		if e.status != StatusAdded && e.oldPath != "" && hasHead {
+			specs = append(specs, "HEAD:"+e.oldPath)
+		}
+		if e.status != StatusDeleted && e.newPath != "" {
+			specs = append(specs, ":"+e.newPath)
+		}
+	}
+	blobs, _ := gitBatchBlobs(repoRoot, specs)
+
 	files := make([]FileDiff, 0, len(entries))
 	for _, e := range entries {
 		fd := FileDiff{
@@ -237,14 +257,10 @@ func collectStaged(repoRoot string, hasHead bool) (*DiffResult, error) {
 			DeletedLines: deletedMap[e.oldPath],
 		}
 		if e.status != StatusAdded && e.oldPath != "" && hasHead {
-			if data, err := gitShowBlob(repoRoot, "HEAD", e.oldPath); err == nil {
-				fd.BaseContent = data
-			}
+			fd.BaseContent = blobs["HEAD:"+e.oldPath]
 		}
 		if e.status != StatusDeleted && e.newPath != "" {
-			if data, err := gitBytes(repoRoot, "show", ":"+e.newPath); err == nil {
-				fd.HeadContent = data
-			}
+			fd.HeadContent = blobs[":"+e.newPath]
 		}
 		files = append(files, fd)
 	}
@@ -285,6 +301,14 @@ func collectWorktree(repoRoot, baseRef string, hasHead bool) (*DiffResult, error
 	}
 	addedMap, deletedMap := parseUnifiedLineChanges(rawPatch)
 
+	var baseSpecs []string
+	for _, e := range entries {
+		if e.status != StatusAdded && e.oldPath != "" && baseSpec != emptyTreeSHA {
+			baseSpecs = append(baseSpecs, baseSpec+":"+e.oldPath)
+		}
+	}
+	baseBlobs, _ := gitBatchBlobs(repoRoot, baseSpecs)
+
 	seenPaths := map[string]bool{}
 	files := make([]FileDiff, 0, len(entries))
 	for _, e := range entries {
@@ -299,9 +323,7 @@ func collectWorktree(repoRoot, baseRef string, hasHead bool) (*DiffResult, error
 			DeletedLines: deletedMap[e.oldPath],
 		}
 		if e.status != StatusAdded && e.oldPath != "" && baseSpec != emptyTreeSHA {
-			if data, err := gitShowBlob(repoRoot, baseSpec, e.oldPath); err == nil {
-				fd.BaseContent = data
-			}
+			fd.BaseContent = baseBlobs[baseSpec+":"+e.oldPath]
 		}
 		if e.status != StatusDeleted && e.newPath != "" {
 			fullPath := filepath.Join(repoRoot, filepath.FromSlash(e.newPath))
@@ -540,6 +562,134 @@ func collectCommitAllows(repoRoot, revRange string) []CommitAllow {
 func hasWorkingTreeChanges(repoRoot string) bool {
 	out, err := gitStdout(repoRoot, "status", "--porcelain")
 	return err == nil && strings.TrimSpace(out) != ""
+}
+
+// DirtyWorktreeFiles returns repo-relative paths of modified, staged, or untracked files
+// currently present in the working tree or index.
+func DirtyWorktreeFiles(repoRoot string) ([]string, error) {
+	raw, err := gitBytes(repoRoot, "status", "--porcelain", "-z")
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	tokens := bytes.Split(raw, []byte{0})
+	seen := map[string]bool{}
+	var paths []string
+	for i := 0; i < len(tokens); i++ {
+		tok := string(tokens[i])
+		if len(tok) < 4 {
+			continue
+		}
+		xy := tok[:2]
+		p := tok[3:]
+		if p != "" && !seen[p] {
+			seen[p] = true
+			paths = append(paths, p)
+		}
+		// In porcelain -z, rename/copy entries carry an extra NUL-terminated original path token.
+		if xy[0] == 'R' || xy[0] == 'C' || xy[1] == 'R' || xy[1] == 'C' {
+			i++
+		}
+	}
+	return paths, nil
+}
+
+// ComputeAddedLines returns 1-based line numbers in head that were added relative to base.
+func ComputeAddedLines(base, head []byte) map[int]bool {
+	baseSet := map[string]int{}
+	for _, l := range strings.Split(string(base), "\n") {
+		baseSet[l]++
+	}
+	added := map[int]bool{}
+	for idx, l := range strings.Split(string(head), "\n") {
+		if baseSet[l] > 0 {
+			baseSet[l]--
+		} else {
+			added[idx+1] = true
+		}
+	}
+	return added
+}
+
+// gitBatchBlobs fetches multiple git blob objects in a single `git cat-file --batch` process.
+func gitBatchBlobs(repoRoot string, specs []string) (map[string][]byte, error) {
+	result := make(map[string][]byte, len(specs))
+	if len(specs) == 0 {
+		return result, nil
+	}
+
+	unique := make([]string, 0, len(specs))
+	seen := make(map[string]bool, len(specs))
+	for _, s := range specs {
+		if s == "" || seen[s] || strings.ContainsAny(s, "\r\n") {
+			continue
+		}
+		seen[s] = true
+		unique = append(unique, s)
+	}
+	if len(unique) == 0 {
+		return result, nil
+	}
+
+	cmd := exec.Command("git", "cat-file", "--batch")
+	cmd.Dir = repoRoot
+	var stdinBuf bytes.Buffer
+	for _, s := range unique {
+		stdinBuf.WriteString(s)
+		stdinBuf.WriteByte('\n')
+	}
+	cmd.Stdin = &stdinBuf
+
+	stdoutPipe, err := cmd.StdoutPipe()
+	if err != nil {
+		return result, err
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+
+	if err := cmd.Start(); err != nil {
+		return result, err
+	}
+
+	r := bufio.NewReaderSize(stdoutPipe, 64*1024)
+	for _, spec := range unique {
+		header, err := r.ReadString('\n')
+		if err != nil {
+			break
+		}
+		header = strings.TrimRight(header, "\r\n")
+		if strings.HasSuffix(header, " missing") || strings.HasSuffix(header, " ambiguous") {
+			continue
+		}
+		parts := strings.Split(header, " ")
+		if len(parts) < 3 {
+			continue
+		}
+		objType := parts[1]
+		size, err := strconv.ParseInt(parts[2], 10, 64)
+		if err != nil || size < 0 {
+			continue
+		}
+		// Skip huge non-source blobs (>8MB) to keep memory bounded.
+		if size > 8*1024*1024 || objType != "blob" {
+			_, _ = io.CopyN(io.Discard, r, size)
+			_, _ = r.ReadByte()
+			continue
+		}
+		buf := make([]byte, size)
+		if _, err := io.ReadFull(r, buf); err != nil {
+			break
+		}
+		_, _ = r.ReadByte() // consume trailing LF after object payload
+		result[spec] = buf
+	}
+
+	if err := cmd.Wait(); err != nil {
+		return result, fmt.Errorf("git cat-file --batch: %w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	return result, nil
 }
 
 func detectDefaultBaseRef(repoRoot string) string {

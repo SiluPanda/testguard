@@ -7,7 +7,7 @@ import (
 )
 
 // Version is set at build time via -ldflags.
-var Version = "0.1.0"
+var Version = "0.2.0"
 
 const (
 	exitOK       = 0
@@ -46,7 +46,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 }
 
 func printUsage(w io.Writer) {
-	_, _ = fmt.Fprint(w, `testguard — zero-LLM git-diff AST integrity gate for coding agents
+	_, _ = fmt.Fprint(w, `testguard - zero-LLM git-diff AST integrity gate for coding agents
 
 Usage:
   testguard <command> [flags]

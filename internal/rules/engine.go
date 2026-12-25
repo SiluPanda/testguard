@@ -184,7 +184,7 @@ func Evaluate(diff *gitdiff.DiffResult, opts EvaluateOptions) (*CheckResult, err
 	}
 
 	for _, af := range analyzed {
-		// Rule 5: SUPPRESSION_SMUGGLED (runs on ALL changed files — production AND test!)
+		// Rule 5: SUPPRESSION_SMUGGLED (runs on ALL changed files: production AND test!)
 		checkSuppressions(af, emit)
 
 		// Rules 1-4 & 6 operate on test files (or Rust files with inline tests).

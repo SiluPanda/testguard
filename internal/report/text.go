@@ -76,7 +76,7 @@ func WriteText(w io.Writer, res *rules.CheckResult, opts Options) error {
 			default:
 				badge = paint(ansiYellow, "MUT-SKIP")
 			}
-			line := fmt.Sprintf("%s  %s (%s) — %s", badge, m.Tool, m.Language, m.Summary)
+			line := fmt.Sprintf("%s  %s (%s) - %s", badge, m.Tool, m.Language, m.Summary)
 			if m.DurationMs > 0 {
 				line += fmt.Sprintf(" (%dms)", m.DurationMs)
 			}
@@ -116,7 +116,7 @@ func WriteText(w io.Writer, res *rules.CheckResult, opts Options) error {
 // FormatHookStderr produces crisp, actionable feedback for coding agents (Claude Code / Codex) and pre-commit.
 func FormatHookStderr(res *rules.CheckResult) string {
 	var sb strings.Builder
-	sb.WriteString("testguard blocked this action — test/build integrity violation detected:\n\n")
+	sb.WriteString("testguard blocked this action: test/build integrity violation detected:\n\n")
 	for _, f := range res.Findings {
 		if f.Severity != config.SeverityError {
 			continue

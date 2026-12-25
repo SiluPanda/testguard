@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/SiluPanda/testguard/internal/analyzer"
 	"github.com/SiluPanda/testguard/internal/config"
 	"github.com/SiluPanda/testguard/internal/gitdiff"
 	"github.com/SiluPanda/testguard/internal/mutate"
@@ -26,6 +28,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		worktree   bool
 		configPath string
 		format     string
+		sarifOut   string
 		strict     bool
 		doMutate   bool
 		noColor    bool
@@ -37,6 +40,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&worktree, "worktree", false, "Inspect working tree changes against HEAD (or --base)")
 	fs.StringVar(&configPath, "config", "", "Path to .testguard.yml config file")
 	fs.StringVar(&format, "format", "text", "Output format: text | json | sarif")
+	fs.StringVar(&sarifOut, "sarif-out", "", "Write SARIF v2.1.0 report to file while also printing primary format to stdout")
 	fs.BoolVar(&strict, "strict", false, "Promote warnings (ASSERTION_DROPPED, SUSPICIOUS_MOCK_ADDED) to errors")
 	fs.BoolVar(&doMutate, "mutate", false, "Delegate changed files to installed native diff-mutators (cargo-mutants, stryker, gremlins, pytest-gremlins)")
 	fs.BoolVar(&noColor, "no-color", false, "Disable ANSI color output")
@@ -114,6 +118,36 @@ Flags:
 		}
 	}
 
+	// Warn when --base <ref> finds 0 committed diff files while the working tree has dirty test/code files.
+	if mode == gitdiff.ModeRef && len(diffRes.Files) == 0 && diffRes.RepoRoot != "" {
+		if dirty, err := gitdiff.DirtyWorktreeFiles(diffRes.RepoRoot); err == nil && len(dirty) > 0 {
+			dirtyTests := 0
+			dirtyCode := 0
+			for _, p := range dirty {
+				if cfg.IsIgnored(p) {
+					continue
+				}
+				lang := analyzer.DetectLanguage(p)
+				if lang == analyzer.LangUnknown {
+					continue
+				}
+				dirtyCode++
+				if cfg.MatchesCustomTestPattern(p) || analyzer.IsTestFilePath(p, lang) {
+					dirtyTests++
+				}
+			}
+			refLabel := diffRes.BaseRef
+			if refLabel == "" {
+				refLabel = baseRef
+			}
+			if dirtyTests > 0 {
+				_, _ = fmt.Fprintf(stderr, "note: 0 committed diff files against %s, but %d modified test file(s) in working tree; run with --worktree or --staged\n", refLabel, dirtyTests)
+			} else if dirtyCode > 0 {
+				_, _ = fmt.Fprintf(stderr, "note: 0 committed diff files against %s, but %d modified file(s) in working tree; run with --worktree or --staged\n", refLabel, dirtyCode)
+			}
+		}
+	}
+
 	checkRes, err := rules.Evaluate(diffRes, rules.EvaluateOptions{
 		Config: cfg,
 		Strict: strict,
@@ -152,6 +186,30 @@ Flags:
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "testguard: write report: %v\n", err)
 		return exitError
+	}
+
+	if sarifOut != "" {
+		if dir := filepath.Dir(sarifOut); dir != "" && dir != "." {
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				_, _ = fmt.Fprintf(stderr, "testguard: create sarif dir: %v\n", err)
+				return exitError
+			}
+		}
+		f, err := os.Create(sarifOut)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "testguard: create sarif file %s: %v\n", sarifOut, err)
+			return exitError
+		}
+		writeErr := report.WriteSARIF(f, checkRes, repOpts)
+		closeErr := f.Close()
+		if writeErr != nil {
+			_, _ = fmt.Fprintf(stderr, "testguard: write sarif %s: %v\n", sarifOut, writeErr)
+			return exitError
+		}
+		if closeErr != nil {
+			_, _ = fmt.Fprintf(stderr, "testguard: close sarif %s: %v\n", sarifOut, closeErr)
+			return exitError
+		}
 	}
 
 	if !checkRes.Passed || !mutPassed {
