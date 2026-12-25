@@ -408,3 +408,31 @@ mod tests {
 		t.Errorf("suppressions = %+v", snap.Suppressions)
 	}
 }
+
+func TestAnalyzeGoCompoundIfAssertions(t *testing.T) {
+	src := `package demo
+
+import "testing"
+
+func TestCompoundCondition(t *testing.T) {
+	if got.A != want.A || got.B != 11 || got.C != 22 {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+	if (got.Count < 1) && (got.Ready != true) {
+		t.Fatalf("unexpected state")
+	}
+}
+`
+	snap, err := AnalyzeFile("demo_test.go", []byte(src), false)
+	if err != nil {
+		t.Fatalf("AnalyzeFile Go failed: %v", err)
+	}
+	if len(snap.Tests) != 1 || len(snap.Tests[0].Assertions) != 2 {
+		t.Fatalf("expected 1 test with 2 assertions, got %+v", snap.Tests)
+	}
+	for i, a := range snap.Tests[0].Assertions {
+		if a.Tier != TierStrong {
+			t.Errorf("assertion %d (%s) tier = %v, want TierStrong", i, a.Text, a.Tier)
+		}
+	}
+}

@@ -265,9 +265,16 @@ func parseRawAuditLog(raw []byte) []rawAuditCommit {
 			continue
 		}
 
+		fullSHA := strings.TrimSpace(string(metaParts[0]))
+		shortSHA := strings.TrimSpace(string(metaParts[1]))
+		if len(shortSHA) > 7 {
+			shortSHA = shortSHA[:7]
+		} else if shortSHA == "" && len(fullSHA) >= 7 {
+			shortSHA = fullSHA[:7]
+		}
 		c := rawAuditCommit{
-			sha:      strings.TrimSpace(string(metaParts[0])),
-			shortSHA: strings.TrimSpace(string(metaParts[1])),
+			sha:      fullSHA,
+			shortSHA: shortSHA,
 			date:     strings.TrimSpace(string(metaParts[2])),
 			author:   strings.TrimSpace(string(metaParts[3])),
 			subject:  strings.TrimSpace(string(metaParts[4])),

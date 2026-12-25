@@ -309,6 +309,12 @@ func goBlockCallsTestingFail(block *gotreesitter.Node, src []byte, tsLang *gotre
 }
 
 func classifyGoIfCondition(cond *gotreesitter.Node, src []byte, tsLang *gotreesitter.Language) (string, AssertionTier) {
+	for cond != nil && cond.Type(tsLang) == "parenthesized_expression" && cond.NamedChildCount() == 1 {
+		cond = cond.NamedChild(0)
+	}
+	if cond == nil {
+		return "if check", TierWeak
+	}
 	txt := strings.TrimSpace(cond.Text(src))
 	if strings.Contains(txt, "reflect.DeepEqual") || strings.Contains(txt, "cmp.Equal") ||
 		strings.Contains(txt, "cmp.Diff") || strings.Contains(txt, "bytes.Equal") ||
@@ -325,6 +331,15 @@ func classifyGoIfCondition(cond *gotreesitter.Node, src []byte, tsLang *gotreesi
 		right := cond.ChildByFieldName("right", tsLang)
 		if opNode != nil && left != nil && right != nil {
 			op := opNode.Text(src)
+			// Compound conditions (e.g. `if got.A != want.A || got.B != want.B`) inherit the strongest clause.
+			if op == "||" || op == "&&" {
+				lKind, lTier := classifyGoIfCondition(left, src, tsLang)
+				rKind, rTier := classifyGoIfCondition(right, src, tsLang)
+				if rTier > lTier {
+					return rKind, rTier
+				}
+				return lKind, lTier
+			}
 			lt := strings.TrimSpace(left.Text(src))
 			rt := strings.TrimSpace(right.Text(src))
 			// `if err != nil { t.Fatal(err) }` or `if got == nil`
