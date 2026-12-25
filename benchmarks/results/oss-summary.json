@@ -1,0 +1,100 @@
+{
+  "generated_at_utc": "2026-12-25T20:27:07Z",
+  "platform": "Darwin 25.6.0 (arm64)",
+  "totals": {
+    "repos": 4,
+    "commits_scanned": 200,
+    "commits_with_supported_changes": 147,
+    "commits_flagged": 26,
+    "commits_with_errors": 23,
+    "errors": 41,
+    "warnings": 6,
+    "clean_commit_rate_pct": 87.0,
+    "error_free_commit_rate_pct": 88.5
+  },
+  "repos": [
+    {
+      "repo": "zod",
+      "language": "typescript",
+      "source_url": "https://github.com/colinhacks/zod.git",
+      "head_sha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "commits_scanned": 50,
+      "commits_with_supported_changes": 44,
+      "commits_flagged": 7,
+      "commits_with_errors": 6,
+      "errors": 7,
+      "warnings": 3,
+      "by_rule": {
+        "ASSERTION_DROPPED": 2,
+        "SUPPRESSION_SMUGGLED": 1,
+        "SUSPICIOUS_MOCK_ADDED": 1,
+        "TEST_DELETED": 6
+      },
+      "wall_ms": 1745.0,
+      "internal_ms": 1738,
+      "per_commit_ms_p50": 261.09,
+      "per_commit_ms_p95": 577.77
+    },
+    {
+      "repo": "flask",
+      "language": "python",
+      "source_url": "https://github.com/pallets/flask.git",
+      "head_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "commits_scanned": 50,
+      "commits_with_supported_changes": 32,
+      "commits_flagged": 10,
+      "commits_with_errors": 8,
+      "errors": 17,
+      "warnings": 3,
+      "by_rule": {
+        "ASSERTION_DROPPED": 3,
+        "SUPPRESSION_SMUGGLED": 7,
+        "TEST_DELETED": 10
+      },
+      "wall_ms": 198.1,
+      "internal_ms": 192,
+      "per_commit_ms_p50": 18.06,
+      "per_commit_ms_p95": 73.6
+    },
+    {
+      "repo": "bubbletea",
+      "language": "go",
+      "source_url": "https://github.com/charmbracelet/bubbletea.git",
+      "head_sha": "5fa601554ac54b88b389c6a313866229d1f07bac",
+      "commits_scanned": 50,
+      "commits_with_supported_changes": 38,
+      "commits_flagged": 8,
+      "commits_with_errors": 8,
+      "errors": 16,
+      "warnings": 0,
+      "by_rule": {
+        "ASSERTION_WEAKENED": 2,
+        "SKIP_INJECTED": 4,
+        "SUPPRESSION_SMUGGLED": 10
+      },
+      "wall_ms": 578.2,
+      "internal_ms": 571,
+      "per_commit_ms_p50": 87.34,
+      "per_commit_ms_p95": 194.37
+    },
+    {
+      "repo": "ripgrep",
+      "language": "rust",
+      "source_url": "https://github.com/BurntSushi/ripgrep.git",
+      "head_sha": "496a9db8afade4e21334133af92fabff15f7cf4e",
+      "commits_scanned": 50,
+      "commits_with_supported_changes": 33,
+      "commits_flagged": 1,
+      "commits_with_errors": 1,
+      "errors": 1,
+      "warnings": 0,
+      "by_rule": {
+        "SUPPRESSION_SMUGGLED": 1
+      },
+      "wall_ms": 496.7,
+      "internal_ms": 491,
+      "per_commit_ms_p50": 61.8,
+      "per_commit_ms_p95": 327.52
+    }
+  ]
+}

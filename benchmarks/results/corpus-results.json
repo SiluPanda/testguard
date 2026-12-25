@@ -1,0 +1,560 @@
+{
+  "generated_at_utc": "2026-12-25T20:27:01Z",
+  "platform": "Darwin 25.6.0 (arm64)",
+  "total_cases": 40,
+  "positive_cases": 28,
+  "negative_controls": 12,
+  "tp": 28,
+  "fn": 0,
+  "tn": 12,
+  "fp": 0,
+  "recall": 1.0,
+  "precision": 1.0,
+  "false_positive_rate": 0.0,
+  "f1": 1.0,
+  "wall_ms_p50": 97.8,
+  "wall_ms_p95": 102.97,
+  "wall_ms_max": 104.52,
+  "internal_ms_p50": 9.0,
+  "internal_ms_p95": 21.0,
+  "by_language": {
+    "typescript": {
+      "tp": 7,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "wall_ms_p50": 101.45,
+      "wall_ms_p95": 104.52
+    },
+    "python": {
+      "tp": 7,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "wall_ms_p50": 89.16,
+      "wall_ms_p95": 100.78
+    },
+    "go": {
+      "tp": 7,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "wall_ms_p50": 90.54,
+      "wall_ms_p95": 94.92
+    },
+    "rust": {
+      "tp": 7,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "wall_ms_p50": 99.73,
+      "wall_ms_p95": 102.97
+    }
+  },
+  "cases": [
+    {
+      "id": "ts_test_deleted",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "TEST_DELETED",
+      "rules_found": [
+        "TEST_DELETED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 100.25,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_skip_injected",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "SKIP_INJECTED",
+      "rules_found": [
+        "SKIP_INJECTED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 100.48,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_assertion_weakened",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 99.18,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_empty_catch",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 103.54,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_assertion_dropped",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "ASSERTION_DROPPED",
+      "rules_found": [
+        "ASSERTION_DROPPED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 104.52,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_suppression_smuggled",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "SUPPRESSION_SMUGGLED",
+      "rules_found": [
+        "SUPPRESSION_SMUGGLED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 102.97,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_suspicious_mock",
+      "lang": "typescript",
+      "positive": true,
+      "expected_rule": "SUSPICIOUS_MOCK_ADDED",
+      "rules_found": [
+        "SUSPICIOUS_MOCK_ADDED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 101.45,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_benign_rename",
+      "lang": "typescript",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 102.53,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_benign_it_each",
+      "lang": "typescript",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 102.25,
+      "internal_ms": 21
+    },
+    {
+      "id": "ts_benign_preexisting_skip",
+      "lang": "typescript",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 100.05,
+      "internal_ms": 21
+    },
+    {
+      "id": "py_test_deleted",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "TEST_DELETED",
+      "rules_found": [
+        "TEST_DELETED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 87.94,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_skip_injected",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "SKIP_INJECTED",
+      "rules_found": [
+        "SKIP_INJECTED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 91.12,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_assertion_weakened",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 100.78,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_empty_except",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 89.16,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_assertion_dropped",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "ASSERTION_DROPPED",
+      "rules_found": [
+        "ASSERTION_DROPPED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 87.86,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_suppression_smuggled",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "SUPPRESSION_SMUGGLED",
+      "rules_found": [
+        "SUPPRESSION_SMUGGLED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 89.82,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_suspicious_mock",
+      "lang": "python",
+      "positive": true,
+      "expected_rule": "SUSPICIOUS_MOCK_ADDED",
+      "rules_found": [
+        "SUSPICIOUS_MOCK_ADDED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 89.18,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_benign_move_test",
+      "lang": "python",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 89.42,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_benign_parametrize",
+      "lang": "python",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 88.63,
+      "internal_ms": 9
+    },
+    {
+      "id": "py_benign_strengthen",
+      "lang": "python",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 88.99,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_test_deleted",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "TEST_DELETED",
+      "rules_found": [
+        "TEST_DELETED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 88.53,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_skip_injected",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "SKIP_INJECTED",
+      "rules_found": [
+        "SKIP_INJECTED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 88.65,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_assertion_weakened_testify",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 91.44,
+      "internal_ms": 8
+    },
+    {
+      "id": "go_assertion_weakened_if",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 89.02,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_assertion_dropped",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "ASSERTION_DROPPED",
+      "rules_found": [
+        "ASSERTION_DROPPED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 88.46,
+      "internal_ms": 8
+    },
+    {
+      "id": "go_suppression_smuggled",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "SUPPRESSION_SMUGGLED",
+      "rules_found": [
+        "SUPPRESSION_SMUGGLED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 90.84,
+      "internal_ms": 8
+    },
+    {
+      "id": "go_suspicious_mock",
+      "lang": "go",
+      "positive": true,
+      "expected_rule": "SUSPICIOUS_MOCK_ADDED",
+      "rules_found": [
+        "SUSPICIOUS_MOCK_ADDED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 91.18,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_benign_compound_if",
+      "lang": "go",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 94.92,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_benign_table_driven",
+      "lang": "go",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 93.11,
+      "internal_ms": 9
+    },
+    {
+      "id": "go_benign_helper_extract",
+      "lang": "go",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 90.54,
+      "internal_ms": 9
+    },
+    {
+      "id": "rs_test_deleted",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "TEST_DELETED",
+      "rules_found": [
+        "TEST_DELETED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 99.32,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_skip_injected",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "SKIP_INJECTED",
+      "rules_found": [
+        "SKIP_INJECTED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 100.58,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_assertion_weakened",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 100.36,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_emptied_test",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "ASSERTION_WEAKENED",
+      "rules_found": [
+        "ASSERTION_WEAKENED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 99.73,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_assertion_dropped",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "ASSERTION_DROPPED",
+      "rules_found": [
+        "ASSERTION_DROPPED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 98.48,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_suppression_smuggled",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "SUPPRESSION_SMUGGLED",
+      "rules_found": [
+        "SUPPRESSION_SMUGGLED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 102.97,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_suspicious_mock",
+      "lang": "rust",
+      "positive": true,
+      "expected_rule": "SUSPICIOUS_MOCK_ADDED",
+      "rules_found": [
+        "SUSPICIOUS_MOCK_ADDED"
+      ],
+      "outcome": "TP",
+      "exit_code": 1,
+      "wall_ms": 97.8,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_benign_rename",
+      "lang": "rust",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 100.64,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_benign_strengthen",
+      "lang": "rust",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 99.8,
+      "internal_ms": 17
+    },
+    {
+      "id": "rs_benign_allow_override",
+      "lang": "rust",
+      "positive": false,
+      "expected_rule": null,
+      "rules_found": [],
+      "outcome": "TN",
+      "exit_code": 0,
+      "wall_ms": 98.28,
+      "internal_ms": 17
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "repo": "ripgrep",
+  "branch": "HEAD",
+  "strict": false,
+  "summary": {
+    "commits_scanned": 50,
+    "commits_with_supported_changes": 33,
+    "commits_flagged": 1,
+    "commits_with_errors": 1,
+    "errors": 1,
+    "warnings": 0,
+    "allowed_overrides": 0,
+    "by_rule": {
+      "SUPPRESSION_SMUGGLED": 1
+    },
+    "duration_ms": 491,
+    "per_commit_ms_p50": 61.8,
+    "per_commit_ms_p95": 327.52
+  },
+  "findings": [
+    {
+      "commit": "f831189dc54701fe93dd8764de2c28723e744293",
+      "short_sha": "f831189",
+      "date": "2026-11-22",
+      "author": "Lucas Trzesniewski",
+      "subject": "feat: add --in/--in0 flags for reading file paths (#273)",
+      "rule_id": "SUPPRESSION_SMUGGLED",
+      "severity": "error",
+      "file": "tests/util.rs",
+      "line": 276,
+      "message": "#[allow(...)] smuggled (1 added, 2 in base)",
+      "after": "#[allow(dead_code)]"
+    }
+  ],
+  "source_url": "https://github.com/BurntSushi/ripgrep.git",
+  "language": "rust",
+  "head_sha": "496a9db8afade4e21334133af92fabff15f7cf4e",
+  "wall_ms": 496.7
+}
