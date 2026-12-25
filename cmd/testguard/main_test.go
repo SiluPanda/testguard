@@ -54,7 +54,7 @@ func TestVersionAndInitCLI(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, ".testguard.yml")); err != nil {
 		t.Fatalf("expected .testguard.yml to be created: %v", err)
 	}
-	for _, snippet := range []string{"Claude Code", "Codex CLI", "pre-commit", "GitHub Actions"} {
+	for _, snippet := range []string{"Claude Code", "Codex CLI", "Cursor", "OpenCode", "pre-commit", "GitHub Actions", "SiluPanda/testguard@v0.2.0"} {
 		if !strings.Contains(out.String(), snippet) {
 			t.Errorf("init output missing snippet %q", snippet)
 		}

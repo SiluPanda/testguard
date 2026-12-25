@@ -25,8 +25,8 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprint(stderr, `Usage:
   testguard init [flags]
 
-Creates a starter .testguard.yml and prints ready-to-paste Claude Code, Codex CLI,
-pre-commit, and GitHub Actions snippets.
+Creates a starter .testguard.yml and prints ready-to-paste snippets for
+Claude Code, Codex CLI, Cursor, OpenCode, git pre-commit, and GitHub Actions.
 
 Flags:
 `)
@@ -55,7 +55,7 @@ Flags:
 	return exitOK
 }
 
-const initSnippets = `── 1. Claude Code (.claude/settings.json) ─────────────────────────────────
+const initSnippets = `--- 1. Claude Code (.claude/settings.json) ---------------------------------
 {
   "hooks": {
     "PreToolUse": [
@@ -72,7 +72,7 @@ const initSnippets = `── 1. Claude Code (.claude/settings.json) ────
   }
 }
 
-── 2. Codex CLI (.codex/hooks.json) ───────────────────────────────────────
+--- 2. Codex CLI (.codex/hooks.json) ---------------------------------------
 {
   "hooks": {
     "PreToolUse": [
@@ -89,7 +89,29 @@ const initSnippets = `── 1. Claude Code (.claude/settings.json) ────
   }
 }
 
-── 3. pre-commit (.pre-commit-config.yaml) ────────────────────────────────
+--- 3. Cursor (.cursor/hooks.json) -----------------------------------------
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      { "command": "testguard check --worktree" }
+    ],
+    "stop": [
+      { "command": "testguard hook --agent claude" }
+    ]
+  }
+}
+
+--- 4. OpenCode (opencode.json / pre-commit guard) -------------------------
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["SKILL.md"],
+  "hooks": {
+    "postEdit": "testguard check --worktree"
+  }
+}
+
+--- 5. git pre-commit (.pre-commit-config.yaml) ----------------------------
 repos:
   - repo: local
     hooks:
@@ -99,7 +121,7 @@ repos:
         language: system
         pass_filenames: false
 
-── 4. GitHub Actions (.github/workflows/testguard.yml) ────────────────────
+--- 6. GitHub Actions (.github/workflows/testguard.yml) --------------------
 name: testguard
 on: [pull_request]
 permissions:
@@ -112,10 +134,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Run testguard
-        run: |
-          testguard check --base origin/${{ github.base_ref }} --format sarif > testguard.sarif
-          testguard check --base origin/${{ github.base_ref }}
+      - uses: SiluPanda/testguard@v0.2.0
+        with:
+          sarif-file: testguard.sarif
       - name: Upload SARIF
         if: always()
         uses: github/codeql-action/upload-sarif@v3

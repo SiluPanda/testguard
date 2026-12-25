@@ -1,13 +1,14 @@
 #!/bin/sh
 # Install testguard from GitHub Releases with SHA-256 verification.
+# Does not call api.github.com (no 60 req/hr unauthenticated rate limit).
+#
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/SiluPanda/testguard/main/install.sh | sh
-#   VERSION=v0.1.0 INSTALL_DIR=/usr/local/bin sh install.sh
+#   curl -fsSL https://raw.githubusercontent.com/SiluPanda/testguard/main/scripts/install.sh | sh
+#   VERSION=v0.2.0 INSTALL_DIR=/usr/local/bin sh scripts/install.sh
 set -eu
 
 REPO="SiluPanda/testguard"
 BIN="testguard"
-INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 VERSION="${VERSION:-latest}"
 
 need_cmd() {
@@ -39,35 +40,47 @@ case "$ARCH" in
     ;;
 esac
 
-if [ "$VERSION" = "latest" ]; then
-  TAG="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-  if [ -z "$TAG" ]; then
-    echo "error: failed to determine latest release tag for ${REPO}" >&2
-    exit 1
+# Pick a writable directory already on PATH when INSTALL_DIR is not set explicitly.
+if [ -z "${INSTALL_DIR:-}" ]; then
+  if [ -d "/opt/homebrew/bin" ] && [ -w "/opt/homebrew/bin" ] && echo ":$PATH:" | grep -q ":/opt/homebrew/bin:"; then
+    INSTALL_DIR="/opt/homebrew/bin"
+  elif [ -d "/usr/local/bin" ] && [ -w "/usr/local/bin" ] && echo ":$PATH:" | grep -q ":/usr/local/bin:"; then
+    INSTALL_DIR="/usr/local/bin"
+  else
+    INSTALL_DIR="$HOME/.local/bin"
   fi
+fi
+
+if [ "$VERSION" = "latest" ]; then
+  BASE_URL="https://github.com/${REPO}/releases/latest/download"
 else
   case "$VERSION" in
     v*) TAG="$VERSION" ;;
     *) TAG="v$VERSION" ;;
   esac
+  BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 fi
-
-ARCHIVE="${BIN}_${TAG}_${OS}_${ARCH}.tar.gz"
-BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 
 TMPDIR_WORK="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_WORK"' EXIT
 
-echo "Downloading ${ARCHIVE} (${TAG})..."
-curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${TMPDIR_WORK}/${ARCHIVE}"
+echo "Fetching release checksums (${VERSION})..."
 curl -fsSL "${BASE_URL}/checksums.txt" -o "${TMPDIR_WORK}/checksums.txt"
 
-EXPECTED="$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print $1; exit }' "${TMPDIR_WORK}/checksums.txt")"
+ARCHIVE="$(awk -v pat="_${OS}_${ARCH}\\.tar\\.gz$" '{ sub(/^\*/, "", $2); if ($2 ~ pat) { print $2; exit } }' "${TMPDIR_WORK}/checksums.txt")"
+if [ -z "$ARCHIVE" ]; then
+  echo "error: no release archive matching ${OS}/${ARCH} found in checksums.txt" >&2
+  exit 1
+fi
+
+EXPECTED="$(awk -v f="$ARCHIVE" '{ sub(/^\*/, "", $2); if ($2 == f) { print $1; exit } }' "${TMPDIR_WORK}/checksums.txt")"
 if [ -z "$EXPECTED" ]; then
   echo "error: checksum entry for ${ARCHIVE} not found in checksums.txt" >&2
   exit 1
 fi
+
+echo "Downloading ${ARCHIVE}..."
+curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${TMPDIR_WORK}/${ARCHIVE}"
 
 if command -v sha256sum >/dev/null 2>&1; then
   ACTUAL="$(sha256sum "${TMPDIR_WORK}/${ARCHIVE}" | awk '{print $1}')"
@@ -89,9 +102,21 @@ mkdir -p "$INSTALL_DIR"
 tar -xzf "${TMPDIR_WORK}/${ARCHIVE}" -C "${TMPDIR_WORK}"
 install -m 0755 "${TMPDIR_WORK}/${BIN}" "${INSTALL_DIR}/${BIN}"
 
-echo "Installed ${BIN} (${TAG}) to ${INSTALL_DIR}/${BIN}"
+echo "Installed ${BIN} to ${INSTALL_DIR}/${BIN}"
 case ":$PATH:" in
-  *":${INSTALL_DIR}:"*) ;;
-  *) echo "Note: add '${INSTALL_DIR}' to your PATH to run '${BIN}' directly." ;;
+  *":${INSTALL_DIR}:"*)
+    "${INSTALL_DIR}/${BIN}" version
+    echo "Try it now: ${BIN} demo"
+    ;;
+  *)
+    "${INSTALL_DIR}/${BIN}" version
+    SHELL_RC="~/.zshrc"
+    case "${SHELL:-}" in
+      *bash*) SHELL_RC="~/.bashrc" ;;
+    esac
+    echo ""
+    echo "Add ${INSTALL_DIR} to your PATH to run '${BIN}' directly:"
+    echo "  export PATH=\"${INSTALL_DIR}:\$PATH\""
+    echo "  echo 'export PATH=\"${INSTALL_DIR}:\$PATH\"' >> ${SHELL_RC}"
+    ;;
 esac
-"${INSTALL_DIR}/${BIN}" version
